@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoteChain</title>
+  <meta name="description" content="Decentralized e-voting on Ethereum">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230a0a0a'/><circle cx='16' cy='16' r='6' fill='%23d4ff3a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><span class="dot"></span>VOTECHAIN</div>
+    <div class="bar-right">
+      <span id="chainPill" class="pill" title="Blockchain status">Connecting</span>
+      <span id="userBox" class="userbox" hidden><b id="userName"></b><span id="userRole" class="chip on"></span></span>
+      <button id="logoutBtn" class="btn ghost sm" hidden>Log out</button>
+      <button id="themeBtn" class="btn ghost sm" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Logged out -->
+    <section id="authView" class="auth" hidden>
+      <div class="auth-copy">
+        <p class="eyebrow">Decentralized e-voting · Ethereum</p>
+        <h1>Every vote is a transaction.</h1>
+        <p class="sub">Create campaigns, vote securely and verify every result on the blockchain.</p>
+        <ul class="points">
+          <li>One person, one vote, enforced by a smart contract</li>
+          <li>Tamper-proof results anyone can audit</li>
+          <li>No crypto wallet needed: sign in and vote</li>
+        </ul>
+      </div>
+      <div class="card auth-card">
+        <div class="seg">
+          <button class="seg-btn active" data-auth="login">Log in</button>
+          <button class="seg-btn" data-auth="register">Sign up as voter</button>
+        </div>
+        <form id="loginForm" class="stack">
+          <input name="username" placeholder="Username" autocomplete="username" required>
+          <input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+          <button class="btn wide">Log in</button>
+          <p class="hint">Admin demo: <code>admin</code> / <code>admin123</code></p>
+        </form>
+        <form id="registerForm" class="stack" hidden>
+          <input name="name" placeholder="Full name" required maxlength="60">
+          <input name="voterId" placeholder="Voter ID / Roll no." required maxlength="30">
+          <input name="username" placeholder="Username" autocomplete="username" required pattern="[A-Za-z0-9_]{3,20}" title="3–20 letters, numbers or _">
+          <input name="password" type="password" placeholder="Password (min 6 characters)" autocomplete="new-password" required minlength="6">
+          <button class="btn wide">Create voter account</button>
+          <p class="hint">New voters can vote once the admin approves them.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Logged in -->
+    <section id="appView" hidden>
+      <section class="hero">
+        <p class="eyebrow" id="greeting"></p>
+        <h1>Campaigns</h1>
+        <div class="stats">
+          <div class="stat"><span id="sCamp">0</span><label>Campaigns</label></div>
+          <div class="stat"><span id="sLive">0</span><label>Live now</label></div>
+          <div class="stat"><span id="sVoters">0</span><label>Approved voters</label></div>
+          <div class="stat"><span id="sVotes">0</span><label>Votes cast</label></div>
+        </div>
+      </section>
+
+      <div id="banner"></div>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="campaigns">Campaigns</button>
+        <button class="tab" data-tab="myvotes" data-role="voter">My votes</button>
+        <button class="tab" data-tab="voters" data-role="admin">Voters <span id="pendingBadge" class="count" hidden></span></button>
+        <button class="tab" data-tab="ledger">Ledger</button>
+      </nav>
+
+      <section id="campaigns" class="panel active">
+        <div id="listView">
+          <div class="toolbar">
+            <div class="filters" id="filters">
+              <button class="chip-btn active" data-filter="all">All</button>
+              <button class="chip-btn" data-filter="active">Live</button>
+              <button class="chip-btn" data-filter="upcoming">Upcoming</button>
+              <button class="chip-btn" data-filter="ended">Ended</button>
+            </div>
+            <button class="btn accent" data-act="newcamp" data-role="admin">+ New campaign</button>
+          </div>
+          <div id="campGrid" class="grid camp-grid"></div>
+        </div>
+        <div id="detailView" hidden></div>
+      </section>
+
+      <section id="myvotes" class="panel">
+        <p class="note">Your vote receipts. Each one is a transaction on the blockchain; your choice stays private.</p>
+        <ul id="myVotesList" class="feed"></ul>
+      </section>
+
+      <section id="voters" class="panel">
+        <div class="toolbar">
+          <h3>Pending approval</h3>
+          <button id="approveAllBtn" class="btn sm">Approve all</button>
+        </div>
+        <ul id="pendingList" class="list card"></ul>
+        <div class="toolbar"><h3>All voters</h3></div>
+        <ul id="voterList" class="list card"></ul>
+      </section>
+
+      <section id="ledger" class="panel">
+        <p class="note">Every action below is an event stored on the blockchain.</p>
+        <ul id="feed" class="feed"></ul>
+      </section>
+    </section>
+  </main>
+
+  <footer>Smart contract <span id="addr" class="mono">—</span></footer>
+
+  <div id="toasts"></div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="modalCancel">Cancel</button>
+        <button class="btn accent" id="modalOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="campModal" class="modal" hidden>
+    <form class="modal-box wide" id="campForm" role="dialog" aria-modal="true">
+      <h3>New campaign</h3>
+      <div class="stack">
+        <label class="field"><span>Title</span><input name="title" required maxlength="80" placeholder="e.g. Student Council President 2026"></label>
+        <label class="field"><span>Description</span><textarea name="description" maxlength="500" rows="2" placeholder="What is this vote about?"></textarea></label>
+        <div class="two">
+          <label class="field"><span>Starts</span><input name="start" type="datetime-local" required></label>
+          <label class="field"><span>Ends</span><input name="end" type="datetime-local" required></label>
+        </div>
+        <div class="quick">
+          <span class="muted">Duration</span>
+          <button type="button" class="chip-btn" data-dur="900">15 min</button>
+          <button type="button" class="chip-btn" data-dur="3600">1 hour</button>
+          <button type="button" class="chip-btn" data-dur="86400">1 day</button>
+          <button type="button" class="chip-btn" data-dur="604800">1 week</button>
+        </div>
+        <div class="field">
+          <span>Candidates</span>
+          <div id="candRows" class="stack"></div>
+          <button type="button" id="addCandBtn" class="btn ghost sm">+ Add candidate</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button class="btn accent">Create campaign</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
