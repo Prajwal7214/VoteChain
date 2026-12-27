@@ -1,6 +1,6 @@
 # VoteChain: Decentralized E-Voting dApp
 
-Blockchain Technology mini project. An e-voting system where the voting rules and every vote live in an Ethereum smart contract, with a Node.js backend for accounts and a simple web UI.
+An e-voting system where the voting rules and every vote live in an Ethereum smart contract, with a Node.js backend for accounts and a simple web UI.
 
 **Stack:** Solidity 0.8.24 · Hardhat (local blockchain) · Node.js + Express · SQLite (`node:sqlite`) · ethers.js v6 · HTML/CSS/JS
 
